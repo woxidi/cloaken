@@ -37,7 +37,39 @@ def create_app_bundle(
     return app_path, plist_path
 
 
-class HelperTests(unittest.TestCase):
+class IsolatedCloakenTestCase(unittest.TestCase):
+    """Base test case isolating state file and blocking accidental subprocess/kill calls."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self._state_tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._state_tmp.cleanup)
+        self.state_file = Path(self._state_tmp.name) / "state.json"
+
+        env_patch = mock.patch.dict(os.environ, {"CLOAKEN_STATE_FILE": str(self.state_file)})
+        env_patch.start()
+        self.addCleanup(env_patch.stop)
+        os.environ.pop("XDG_CONFIG_HOME", None)
+        os.environ.pop("CLOAKEN_IDENTITY", None)
+
+        def _fail_subprocess(*args: Any, **kwargs: Any) -> Any:
+            raise AssertionError(
+                f"Unexpected subprocess.run call: args={args!r}, kwargs={kwargs!r}"
+            )
+
+        def _fail_kill(*args: Any, **kwargs: Any) -> Any:
+            raise AssertionError(f"Unexpected os.kill call: args={args!r}, kwargs={kwargs!r}")
+
+        sub_patch = mock.patch.object(cloaken.subprocess, "run", side_effect=_fail_subprocess)
+        sub_patch.start()
+        self.addCleanup(sub_patch.stop)
+
+        kill_patch = mock.patch.object(cloaken.os, "kill", side_effect=_fail_kill)
+        kill_patch.start()
+        self.addCleanup(kill_patch.stop)
+
+
+class HelperTests(IsolatedCloakenTestCase):
     def test_is_lsuielement_enabled(self) -> None:
         self.assertTrue(cloaken.is_lsuielement_enabled({"LSUIElement": True}))
         self.assertFalse(cloaken.is_lsuielement_enabled({"LSUIElement": False}))
@@ -119,7 +151,7 @@ class HelperTests(unittest.TestCase):
             cloaken.run_command(["xattr"], "Removing quarantine")
 
 
-class PlistIOTests(unittest.TestCase):
+class PlistIOTests(IsolatedCloakenTestCase):
     def test_xml_and_binary_format_round_trip(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -170,7 +202,18 @@ class PlistIOTests(unittest.TestCase):
                 cloaken.read_plist(list_plist)
 
 
-class ToggleCloakingTests(unittest.TestCase):
+class ToggleCloakingTests(IsolatedCloakenTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        for target, value in (
+            ("extract_entitlements", None),
+            ("refresh_launch_services", None),
+            ("get_running_pid", None),
+        ):
+            patcher = mock.patch.object(cloaken, target, return_value=value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
     def test_cloak_non_root_and_root_commands(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -376,7 +419,13 @@ class ToggleCloakingTests(unittest.TestCase):
             mock_write.assert_not_called()
 
 
-class StatusTests(unittest.TestCase):
+class StatusTests(IsolatedCloakenTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        pid_patch = mock.patch.object(cloaken, "get_running_pid", return_value=None)
+        pid_patch.start()
+        self.addCleanup(pid_patch.stop)
+
     def test_find_and_show_status_separates_managed_and_native(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -466,7 +515,7 @@ class StatusTests(unittest.TestCase):
             self.assertEqual(cloaken.find_cloakened_apps([tmp]), [])
 
 
-class CliTests(unittest.TestCase):
+class CliTests(IsolatedCloakenTestCase):
     def test_version_and_missing_path(self) -> None:
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf), self.assertRaises(SystemExit) as ctx:
