@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
 ### Added
 - `--dry-run` / `-n` flag to preview planned edits and signing commands without modifying files.
 - `--all` flag for `--status` to include native agent apps that have no `Info.plist.bak`.

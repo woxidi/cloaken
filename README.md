@@ -29,8 +29,17 @@ It updates the target app's `Contents/Info.plist` atomically (preserving XML or 
 ### Homebrew
 
 ```bash
-# If using a tap or installing directly from the local formula
-brew install --HEAD ./Formula/cloaken.rb
+brew tap woxidi/cloaken
+brew install cloaken
+```
+
+Or install directly:
+
+```bash
+brew install woxidi/cloaken/cloaken
+
+# Install latest main branch
+brew install --HEAD woxidi/cloaken/cloaken
 ```
 
 ### pip / uv
