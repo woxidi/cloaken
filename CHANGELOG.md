@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
 ### Added
 - External state manifest at `~/.config/cloaken/state.json` (respecting `XDG_CONFIG_HOME`, overridable with `CLOAKEN_STATE_FILE`) storing bundle metadata, original `LSUIElement` state, signing identity, and UTC timestamp.
 - `--reapply` and `--prune` flags to re-cloak apps that drifted after updates and remove stale manifest entries for deleted apps.
@@ -22,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Bumped package version to `0.3.0` in `pyproject.toml` and `cloaken.py`.
 - `--undo` now falls back to `state.json` for restoring originally falsy `LSUIElement` values when `Info.plist.bak` is absent, removes manifest entries, and cleans up stale entries when a tracked app has been deleted.
-- Updated `README.md` for all v0.3.0 flags, environment variables, JSON status schemas, shell completion setup, a "Recommended vs Not Recommended Apps" table, and release automation notes.
+- Updated `README.md` for all v0.3.0 flags, environment variables, JSON status schemas, shell completion setup, a "Recommended vs Not Recommended Apps" table, supported macOS versions (`macOS 12 Monterey` through `macOS 26 Tahoe` and newer, with graceful degradation on macOS 11 and earlier), and release automation notes.
 
 ## [0.2.0] - 2026-12-31
 
