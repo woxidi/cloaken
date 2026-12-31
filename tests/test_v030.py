@@ -7,6 +7,7 @@ import io
 import json
 import os
 import plistlib
+import re
 import shutil
 import signal
 import subprocess
@@ -1036,7 +1037,19 @@ class LaunchServicesAndRestartTests(IsolatedCloakenTestCase):
             )
         self.assertEqual(
             mock_run.call_args_list[1].args[0],
-            ["pgrep", "-f", "/Applications/A.app/Contents/MacOS/"],
+            ["pgrep", "-f", re.escape("/Applications/A.app/Contents/MacOS/")],
+        )
+
+        # Regex metacharacters in app bundle path are escaped for pgrep -f.
+        special_app = "/Applications/My App (C++).app"
+        pgrep_special = subprocess.CompletedProcess(["pgrep"], 0, stdout="4242\n", stderr="")
+        with mock.patch.object(cloaken.subprocess, "run", return_value=pgrep_special) as mock_run:
+            self.assertEqual(cloaken.get_running_pid(special_app, None), 4242)
+        mock_run.assert_called_once_with(
+            ["pgrep", "-f", re.escape(f"{special_app}/Contents/MacOS/")],
+            check=False,
+            capture_output=True,
+            text=True,
         )
 
         # bundle_id=None goes straight to pgrep; invalid output returns None.
@@ -1290,6 +1303,13 @@ class JsonStatusAndCompletionsTests(IsolatedCloakenTestCase):
                 for flag in expected_flags:
                     expected_token = f"-l {flag.removeprefix('--')}" if shell == "fish" else flag
                     self.assertIn(expected_token, script)
+                if shell == "zsh":
+                    self.assertIn(
+                        "(( $+functions[compdef] )) && compdef _cloaken cloaken",
+                        script,
+                    )
+                if shell == "fish":
+                    self.assertIn('basename -- "$app" .app', script)
 
                 if shell in ("zsh", "bash") and shutil.which(shell) is not None:
                     check = REAL_SUBPROCESS_RUN(
