@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- External state manifest at `~/.config/cloaken/state.json` (respecting `XDG_CONFIG_HOME`, overridable with `CLOAKEN_STATE_FILE`) storing bundle metadata, original `LSUIElement` state, signing identity, and UTC timestamp.
+- `--reapply` and `--prune` flags to re-cloak apps that drifted after updates and remove stale manifest entries for deleted apps.
+- App name resolution for `APP_PATH` (searches `/Applications`, `~/Applications`, and `/System/Applications` with exact non-system preference and unique prefix/substring matching).
+- Safe entitlement preservation by default when re-signing (drops restricted, private, and sandbox entitlements that cannot be ad-hoc signed); added `--no-preserve-entitlements` to opt out.
+- `--identity <CERT>` flag and `CLOAKEN_IDENTITY` environment variable for re-signing with a stable local code-signing certificate.
+- Pre-flight risk checks: blocks Mac App Store apps (`Contents/_MASReceipt/receipt`) unless `--force` is passed, and warns about non-empty `LoginItems`, `XPCServices`, and `PlugIns` directories.
+- `--restart` flag for graceful `SIGTERM` shutdown (up to 5s, never `SIGKILL`) and `open -a` relaunch, plus LaunchServices metadata refresh (`os.utime` and `lsregister -f`).
+- `--json` output for `--status` in both list and single-app modes, with expanded status states (`managed`, `drifted`, `missing`, `native`, `visible`).
+- `--completions {zsh,bash,fish}` generating self-contained shell completions with dynamic `.app` discovery.
+- Release automation workflow (`.github/workflows/release.yml`) triggered on `v*` tag pushes with verification, changelog extraction, tarball SHA-256 verification, and optional `woxidi/homebrew-cloaken` tap updates via `HOMEBREW_TAP_TOKEN`.
+
+### Changed
+- Bumped package version to `0.3.0` in `pyproject.toml` and `cloaken.py`.
+- `--undo` now falls back to `state.json` for restoring originally falsy `LSUIElement` values when `Info.plist.bak` is absent, removes manifest entries, and cleans up stale entries when a tracked app has been deleted.
+- Updated `README.md` for all v0.3.0 flags, environment variables, JSON status schemas, shell completion setup, a "Recommended vs Not Recommended Apps" table, and release automation notes.
+
 ## [0.2.0] - 2026-12-31
 
 ### Added
