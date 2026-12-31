@@ -24,8 +24,10 @@ It updates the target app's `Contents/Info.plist` atomically (preserving XML or 
 
 ## Requirements
 
-- macOS
-- Python 3.12+
+- **macOS 12 (Monterey) or later** (Apple Silicon & Intel) for full functionality, including automatic safe entitlement preservation (`codesign -d --entitlements - --xml`, introduced in macOS 12):
+  - Supported releases: **macOS 12 (Monterey)**, **13 (Ventura)**, **14 (Sonoma)**, **15 (Sequoia)**, **26 (Tahoe)**, and newer
+  - **macOS 11 (Big Sur) and earlier**: core plist toggling, `xattr`, `codesign`, `lsappinfo`, and `lsregister` work with Python 3.12+, while `codesign --xml` entitlement extraction degrades gracefully and is skipped automatically (Homebrew installation requires a Homebrew-supported macOS version)
+- **Python 3.12+** (CI-tested on Python 3.12 and 3.13 on `macos-latest`)
 - `xattr` and `codesign` (built into macOS)
 - `sudo` access (unless already running as root or using `--skip-resign`)
 
