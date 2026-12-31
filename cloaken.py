@@ -625,7 +625,7 @@ def get_running_pid(app_path: str, bundle_id: str | None = None) -> int | None:
     executable_prefix = os.path.join(app_path, "Contents", "MacOS") + os.sep
     try:
         pgrep_result = subprocess.run(
-            ["pgrep", "-f", executable_prefix],
+            ["pgrep", "-f", re.escape(executable_prefix)],
             check=False,
             capture_output=True,
             text=True,
@@ -1516,7 +1516,7 @@ _cloaken() {
     '*:application:_cloaken_apps'
 }
 
-compdef _cloaken cloaken
+(( $+functions[compdef] )) && compdef _cloaken cloaken || true
 """
 
     if shell == "bash":
@@ -1569,7 +1569,7 @@ complete -F _cloaken_complete cloaken
     if test -d "$dir"
       for app in "$dir"/*.app
         if test -d "$app"
-          basename "$app" .app
+          basename -- "$app" .app
         end
       end
     end
