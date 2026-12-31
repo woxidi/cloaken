@@ -4,8 +4,9 @@ class Cloaken < Formula
   url "https://github.com/woxidi/cloaken/archive/refs/tags/v0.1.0.tar.gz"
   sha256 "b3331345b4d0d0094557ead2a37cf8912d4c210f0a38869508ad39191d659c8c"
   license "MIT"
-  version "0.1.0"
+  head "https://github.com/woxidi/cloaken.git", branch: "main"
 
+  depends_on :macos
   depends_on "python@3.12"
 
   def install
